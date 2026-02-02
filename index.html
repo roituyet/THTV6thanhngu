@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Thành Ngữ Tiếng Việt</title>
+    <!-- Sử dụng Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FEF9C3; /* Vàng nhạt */
+        }
+        
+        /* Màu sắc chủ đạo */
+        .theme-blue { color: #1E3A8A; } 
+        .bg-theme-blue { background-color: #1E3A8A; }
+        .theme-pink { color: #DB2777; }
+        .border-theme-pink { border-color: #DB2777; }
+        .bg-theme-pink { background-color: #DB2777; }
+
+        /* Kéo thả */
+        .draggable-item { cursor: grab; transition: all 0.2s; }
+        .draggable-item:active { cursor: grabbing; transform: scale(1.02); }
+        .drop-zone { transition: all 0.2s; }
+        .drop-zone.hover { background-color: #DBEAFE; border-style: dashed; }
+
+        /* Nối */
+        .match-item { transition: all 0.3s; }
+        .match-item.selected { background-color: #FEF08A; border-color: #DB2777; transform: scale(1.02); }
+        .match-item.matched { pointer-events: none; opacity: 0.9; font-weight: bold; }
+
+        /* Đúng/Sai visual */
+        .correct-answer { border: 2px solid #22C55E !important; background-color: #F0FDF4; }
+        .wrong-answer { border: 2px solid #EF4444 !important; background-color: #FEF2F2; }
+        .explanation { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="bg-theme-blue text-white p-6 shadow-lg rounded-b-3xl mb-8">
+        <div class="container mx-auto text-center">
+            <h1 class="text-2xl md:text-4xl font-extrabold uppercase tracking-wide mb-2 text-yellow-300">
+                <i class="fas fa-book-open mr-2"></i> Phiếu Học Tập Tiếng Việt
+            </h1>
+            <p class="text-lg md:text-xl font-semibold">Chủ đề: Thành ngữ (Lớp 6)</p>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 max-w-4xl space-y-8">
+
+        <!-- Thông tin học sinh -->
+        <section class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-blue">
+            <h2 class="text-xl font-bold theme-blue mb-4">
+                <i class="fas fa-user-graduate mr-2"></i> Thông tin học sinh
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2" for="student-name">Họ và tên:</label>
+                    <input type="text" id="student-name" class="w-full p-3 border-2 border-blue-200 rounded-lg focus:outline-none focus:border-theme-pink bg-blue-50" placeholder="Nhập họ tên của em...">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2" for="student-class">Lớp:</label>
+                    <input type="text" id="student-class" class="w-full p-3 border-2 border-blue-200 rounded-lg focus:outline-none focus:border-theme-pink bg-blue-50" placeholder="Nhập lớp...">
+                </div>
+            </div>
+        </section>
+
+        <!-- Phần 1: Kéo - Thả -->
+        <section id="part1" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-pink relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-yellow-300 text-blue-900 text-xs font-bold px-3 py-1 rounded-bl-lg">2.0 Điểm</div>
+            <h2 class="text-xl md:text-2xl font-bold theme-blue mb-4">
+                <span class="bg-yellow-200 px-3 py-1 rounded-lg mr-2">Phần 1</span> Kéo – Thả
+                <span class="text-sm font-normal text-gray-500 ml-2">(2.0 điểm)</span>
+            </h2>
+            <p class="mb-4 text-gray-600 italic">Kéo các thẻ thành ngữ vào ô trống bên cạnh nghĩa tương ứng.</p>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Nguồn kéo -->
+                <div class="w-full md:w-1/3 space-y-3" id="draggables-container">
+                    <div class="draggable-item bg-blue-100 border-2 border-blue-300 p-3 rounded-lg font-bold text-blue-900 shadow-sm text-center" draggable="true" data-id="1">Buôn thúng bán mẹt</div>
+                    <div class="draggable-item bg-blue-100 border-2 border-blue-300 p-3 rounded-lg font-bold text-blue-900 shadow-sm text-center" draggable="true" data-id="2">Chân lấm tay bùn</div>
+                    <div class="draggable-item bg-blue-100 border-2 border-blue-300 p-3 rounded-lg font-bold text-blue-900 shadow-sm text-center" draggable="true" data-id="3">Gạo chợ nước sông</div>
+                    <div class="draggable-item bg-blue-100 border-2 border-blue-300 p-3 rounded-lg font-bold text-blue-900 shadow-sm text-center" draggable="true" data-id="4">Một nắng hai sương</div>
+                    <div class="draggable-item bg-blue-100 border-2 border-blue-300 p-3 rounded-lg font-bold text-blue-900 shadow-sm text-center" draggable="true" data-id="5">Nhường cơm sẻ áo</div>
+                </div>
+
+                <!-- Đích thả -->
+                <div class="w-full md:w-2/3 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div class="drop-zone w-1/2 min-h-[50px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-sm font-bold text-theme-pink" data-target="c"></div>
+                        <div class="w-1/2 text-gray-700">c. Buôn bán vặt ở đầu đường, góc chợ</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="drop-zone w-1/2 min-h-[50px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-sm font-bold text-theme-pink" data-target="e"></div>
+                        <div class="w-1/2 text-gray-700">e. Sự lam lũ, cực nhọc của việc đồng áng</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="drop-zone w-1/2 min-h-[50px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-sm font-bold text-theme-pink" data-target="d"></div>
+                        <div class="w-1/2 text-gray-700">d. Cuộc sống bấp bênh, phụ thuộc</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="drop-zone w-1/2 min-h-[50px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-sm font-bold text-theme-pink" data-target="b"></div>
+                        <div class="w-1/2 text-gray-700">b. Làm lụng vất vả, dãi dầu sương nắng</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="drop-zone w-1/2 min-h-[50px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-sm font-bold text-theme-pink" data-target="a"></div>
+                        <div class="w-1/2 text-gray-700">a. Giúp nhau lúc khó khăn, thiếu thốn</div>
+                    </div>
+                </div>
+            </div>
+            <div class="explanation mt-4 text-green-700 bg-green-100 p-3 rounded-lg border border-green-300 text-sm">
+                <strong>Đáp án:</strong> 1-c, 2-e, 3-d, 4-b, 5-a
+            </div>
+        </section>
+
+        <!-- Phần 2: Nối -->
+        <section id="part2" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-pink relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-yellow-300 text-blue-900 text-xs font-bold px-3 py-1 rounded-bl-lg">2.0 Điểm</div>
+            <h2 class="text-xl md:text-2xl font-bold theme-blue mb-4">
+                <span class="bg-yellow-200 px-3 py-1 rounded-lg mr-2">Phần 2</span> Nối cặp
+                <span class="text-sm font-normal text-gray-500 ml-2">(2.0 điểm)</span>
+            </h2>
+            <p class="mb-4 text-gray-600 italic">Bấm vào ô bên trái, sau đó bấm vào ô tương ứng bên phải.</p>
+            
+            <div class="grid grid-cols-2 gap-8 relative" id="matching-container">
+                <div class="space-y-4">
+                    <button class="match-item w-full p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg font-bold text-gray-800 text-left" data-side="left" data-pair="c">1. Nhường cơm sẻ áo</button>
+                    <button class="match-item w-full p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg font-bold text-gray-800 text-left" data-side="left" data-pair="d">2. Một nắng hai sương</button>
+                    <button class="match-item w-full p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg font-bold text-gray-800 text-left" data-side="left" data-pair="b">3. Gạo chợ nước sông</button>
+                    <button class="match-item w-full p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg font-bold text-gray-800 text-left" data-side="left" data-pair="a">4. Buôn thúng bán mẹt</button>
+                </div>
+                <div class="space-y-4">
+                    <button class="match-item w-full p-4 bg-blue-50 border-2 border-blue-300 rounded-lg font-bold text-gray-800 text-right" data-side="right" data-pair="c">c (Nghĩa tương ứng)</button>
+                    <button class="match-item w-full p-4 bg-blue-50 border-2 border-blue-300 rounded-lg font-bold text-gray-800 text-right" data-side="right" data-pair="d">d (Nghĩa tương ứng)</button>
+                    <button class="match-item w-full p-4 bg-blue-50 border-2 border-blue-300 rounded-lg font-bold text-gray-800 text-right" data-side="right" data-pair="b">b (Nghĩa tương ứng)</button>
+                    <button class="match-item w-full p-4 bg-blue-50 border-2 border-blue-300 rounded-lg font-bold text-gray-800 text-right" data-side="right" data-pair="a">a (Nghĩa tương ứng)</button>
+                </div>
+            </div>
+             <div class="explanation mt-4 text-green-700 bg-green-100 p-3 rounded-lg border border-green-300 text-sm">
+                <strong>Đáp án:</strong> Nhường cơm-c, Một nắng-d, Gạo chợ-b, Buôn thúng-a
+            </div>
+        </section>
+
+        <!-- Phần 3: Trắc nghiệm -->
+        <section id="part3" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-pink relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-yellow-300 text-blue-900 text-xs font-bold px-3 py-1 rounded-bl-lg">2.0 Điểm</div>
+            <h2 class="text-xl md:text-2xl font-bold theme-blue mb-4">
+                <span class="bg-yellow-200 px-3 py-1 rounded-lg mr-2">Phần 3</span> Trắc nghiệm
+                <span class="text-sm font-normal text-gray-500 ml-2">(2.0 điểm)</span>
+            </h2>
+
+            <div class="space-y-6">
+                <div class="quiz-item" data-correct="B">
+                    <p class="font-bold text-lg mb-2">Câu 1: “Chân lấm tay bùn” nói về:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q1" value="A" class="mr-2"> A. Người buôn bán</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q1" value="B" class="mr-2"> B. Người làm ruộng vất vả</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q1" value="C" class="mr-2"> C. Người sống sung sướng</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q1" value="D" class="mr-2"> D. Người đi học xa nhà</label>
+                    </div>
+                    <div class="explanation mt-2 text-sm text-red-600 hidden">Đáp án đúng: B</div>
+                </div>
+
+                <div class="quiz-item" data-correct="C">
+                    <p class="font-bold text-lg mb-2">Câu 2: “Nhường cơm sẻ áo” thể hiện:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q2" value="A" class="mr-2"> A. Ích kỉ</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q2" value="B" class="mr-2"> B. Lười biếng</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q2" value="C" class="mr-2"> C. Yêu thương, chia sẻ</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q2" value="D" class="mr-2"> D. Tự lập</label>
+                    </div>
+                    <div class="explanation mt-2 text-sm text-red-600 hidden">Đáp án đúng: C</div>
+                </div>
+
+                <div class="quiz-item" data-correct="A">
+                    <p class="font-bold text-lg mb-2">Câu 3: “Một nắng hai sương” nói về:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q3" value="A" class="mr-2"> A. Người chăm chỉ</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q3" value="B" class="mr-2"> B. Người hay than vãn</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q3" value="C" class="mr-2"> C. Người đi du lịch</label>
+                        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="radio" name="p3q3" value="D" class="mr-2"> D. Người buôn bán</label>
+                    </div>
+                    <div class="explanation mt-2 text-sm text-red-600 hidden">Đáp án đúng: A</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phần 4: Đúng / Sai -->
+        <section id="part4" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-pink relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-yellow-300 text-blue-900 text-xs font-bold px-3 py-1 rounded-bl-lg">2.0 Điểm</div>
+            <h2 class="text-xl md:text-2xl font-bold theme-blue mb-4">
+                <span class="bg-yellow-200 px-3 py-1 rounded-lg mr-2">Phần 4</span> Đúng / Sai
+                <span class="text-sm font-normal text-gray-500 ml-2">(2.0 điểm)</span>
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-blue-50 text-theme-blue">
+                            <th class="p-3 border-b-2 border-blue-200">Nhận định</th>
+                            <th class="p-3 border-b-2 border-blue-200 text-center w-24">Đúng</th>
+                            <th class="p-3 border-b-2 border-blue-200 text-center w-24">Sai</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700">
+                        <tr class="hover:bg-gray-50 tf-item" data-correct="true">
+                            <td class="p-3 border-b">Buôn thúng bán mẹt là buôn bán nhỏ lẻ</td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf1" value="true" class="w-5 h-5"></td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf1" value="false" class="w-5 h-5"></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 tf-item" data-correct="false">
+                            <td class="p-3 border-b">Gạo chợ nước sông là cuộc sống ổn định</td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf2" value="true" class="w-5 h-5"></td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf2" value="false" class="w-5 h-5"></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 tf-item" data-correct="true">
+                            <td class="p-3 border-b">Nhường cơm sẻ áo thể hiện đoàn kết</td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf3" value="true" class="w-5 h-5"></td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf3" value="false" class="w-5 h-5"></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 tf-item" data-correct="false">
+                            <td class="p-3 border-b">Một nắng hai sương nói về sự lười biếng</td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf4" value="true" class="w-5 h-5"></td>
+                            <td class="p-3 border-b text-center"><input type="radio" name="tf4" value="false" class="w-5 h-5"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+             <div class="explanation mt-4 text-green-700 bg-green-100 p-3 rounded-lg border border-green-300 text-sm">
+                <strong>Đáp án:</strong> 1-Đúng, 2-Sai, 3-Đúng, 4-Sai
+            </div>
+        </section>
+
+        <!-- Phần 5: Tình huống -->
+        <section id="part5" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-theme-pink relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-yellow-300 text-blue-900 text-xs font-bold px-3 py-1 rounded-bl-lg">2.0 Điểm</div>
+            <h2 class="text-xl md:text-2xl font-bold theme-blue mb-4">
+                <span class="bg-yellow-200 px-3 py-1 rounded-lg mr-2">Phần 5</span> Tình huống
+                <span class="text-sm font-normal text-gray-500 ml-2">(2.0 điểm)</span>
+            </h2>
+
+            <div class="space-y-6">
+                <div class="sit-item" data-correct="nhuong-com">
+                    <p class="mb-2 font-semibold">Tình huống 1: Gia đình nghèo nhưng vẫn giúp đỡ người khác.</p>
+                    <select class="w-full p-3 border-2 border-blue-200 rounded-lg bg-blue-50 focus:outline-none focus:border-theme-pink">
+                        <option value="">-- Chọn thành ngữ --</option>
+                        <option value="buon-thung">Buôn thúng bán mẹt</option>
+                        <option value="nhuong-com">Nhường cơm sẻ áo</option>
+                        <option value="mot-nang">Một nắng hai sương</option>
+                    </select>
+                     <div class="explanation mt-2 text-sm text-red-600 hidden">Đáp án: Nhường cơm sẻ áo</div>
+                </div>
+
+                <div class="sit-item" data-correct="mot-nang">
+                    <p class="mb-2 font-semibold">Tình huống 2: Bác nông dân làm việc vất vả ngoài đồng.</p>
+                    <select class="w-full p-3 border-2 border-blue-200 rounded-lg bg-blue-50 focus:outline-none focus:border-theme-pink">
+                        <option value="">-- Chọn thành ngữ --</option>
+                        <option value="gao-cho">Gạo chợ nước sông</option>
+                        <option value="chan-lam">Chân lấm tay bùn</option>
+                        <option value="mot-nang">Một nắng hai sương</option>
+                    </select>
+                    <div class="explanation mt-2 text-sm text-red-600 hidden">Đáp án: Một nắng hai sương</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Control -->
+        <div class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-4px_10px_rgba(0,0,0,0.1)] p-4 border-t-2 border-yellow-300 z-50">
+            <div class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-lg font-bold" id="score-display">
+                    Điểm số: <span class="text-3xl text-theme-pink">0</span>/10
+                </div>
+                <div class="flex gap-4 w-full md:w-auto">
+                    <button onclick="resetAll()" class="flex-1 md:flex-none bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl transition duration-300">
+                        <i class="fas fa-redo mr-2"></i> LÀM LẠI
+                    </button>
+                    <button onclick="checkAll()" class="flex-1 md:flex-none bg-theme-blue hover:bg-blue-900 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform hover:-translate-y-1 transition duration-300 animate-pulse">
+                        <i class="fas fa-check-circle mr-2"></i> CHẤM ĐIỂM
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Kết Quả -->
+    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100] hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-100 transition-transform">
+            <div id="modal-icon" class="text-6xl mb-4 text-yellow-400">🏆</div>
+            <h3 id="modal-title" class="text-2xl font-extrabold theme-blue mb-2">Xuất Sắc!</h3>
+            <p id="modal-msg" class="text-gray-600 mb-6 text-lg">Bạn đã làm rất tốt.</p>
+            <div class="text-4xl font-black text-theme-pink mb-6" id="modal-score">10/10</div>
+            <button onclick="closeModal()" class="bg-theme-pink text-white font-bold py-2 px-6 rounded-full hover:bg-pink-700 transition">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIC KÉO THẢ ---
+        const draggables = document.querySelectorAll('.draggable-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let draggedItem = null;
+        let selectedDraggable = null;
+
+        // Desktop Drag
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => { draggedItem = draggable; draggable.classList.add('opacity-50'); });
+            draggable.addEventListener('dragend', () => { draggedItem = null; draggable.classList.remove('opacity-50'); });
+        });
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => { e.preventDefault(); if(!zone.hasChildNodes()) zone.classList.add('hover'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('hover'));
+            zone.addEventListener('drop', () => {
+                zone.classList.remove('hover');
+                if (draggedItem && !zone.hasChildNodes()) zone.appendChild(draggedItem);
+            });
+        });
+        // Mobile Click
+        draggables.forEach(item => {
+            item.addEventListener('click', function() {
+                if (item.parentElement.classList.contains('drop-zone')) {
+                    document.getElementById('draggables-container').appendChild(item);
+                    return;
+                }
+                if (selectedDraggable) selectedDraggable.classList.remove('ring-4', 'ring-pink-400');
+                selectedDraggable = item;
+                item.classList.add('ring-4', 'ring-pink-400');
+            });
+        });
+        dropZones.forEach(zone => {
+            zone.addEventListener('click', function() {
+                if (selectedDraggable && !zone.hasChildNodes()) {
+                    zone.appendChild(selectedDraggable);
+                    selectedDraggable.classList.remove('ring-4', 'ring-pink-400');
+                    selectedDraggable = null;
+                }
+            });
+        });
+
+        // --- LOGIC NỐI ---
+        let selectedLeft = null;
+        document.querySelectorAll('.match-item').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                const side = item.dataset.side;
+                document.querySelectorAll(`.match-item[data-side="${side}"]`).forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+
+                if (side === 'left') selectedLeft = item;
+                else if (side === 'right' && selectedLeft) handleMatch(selectedLeft, item);
+            });
+        });
+
+        function handleMatch(left, right) {
+            left.classList.remove('selected'); right.classList.remove('selected');
+            left.classList.add('matched'); right.classList.add('matched');
+            const colors = ['bg-red-100', 'bg-green-100', 'bg-blue-100', 'bg-purple-100'];
+            const colorClass = colors[Math.floor(Math.random() * colors.length)];
+            left.classList.remove('bg-yellow-50'); right.classList.remove('bg-blue-50');
+            left.classList.add(colorClass, 'border-current'); right.classList.add(colorClass, 'border-current');
+            left.dataset.userChoice = right.dataset.pair;
+            selectedLeft = null;
+        }
+
+        // --- CHẤM ĐIỂM (LOGIC MỚI) ---
+        function checkAll() {
+            let p1Correct = 0, p2Correct = 0, p3Correct = 0, p4Correct = 0, p5Correct = 0;
+            
+            // Part 1: Kéo thả (Tổng 2đ, 5 câu => 0.4đ/câu)
+            const p1Key = { 'c': '1', 'e': '2', 'd': '3', 'b': '4', 'a': '5' };
+            dropZones.forEach(zone => {
+                const target = zone.dataset.target;
+                const child = zone.querySelector('.draggable-item');
+                if (child && child.dataset.id === p1Key[target]) {
+                    p1Correct++;
+                    zone.classList.add('correct-answer');
+                } else {
+                    zone.classList.add('wrong-answer');
+                }
+            });
+            document.querySelector('#part1 .explanation').style.display = 'block';
+
+            // Part 2: Nối (Tổng 2đ, 4 câu => 0.5đ/câu)
+            document.querySelectorAll('.match-item[data-side="left"]').forEach(item => {
+                if (item.dataset.userChoice === item.dataset.pair) {
+                    p2Correct++;
+                    item.classList.add('correct-answer');
+                } else {
+                    item.classList.add('wrong-answer');
+                }
+            });
+            document.querySelector('#part2 .explanation').style.display = 'block';
+
+            // Part 3: Trắc nghiệm (Tổng 2đ, 3 câu => ~0.67đ/câu)
+            document.querySelectorAll('.quiz-item').forEach(item => {
+                const correct = item.dataset.correct;
+                const selected = item.querySelector('input:checked');
+                const explanation = item.querySelector('.explanation');
+                item.querySelectorAll('label').forEach(l => l.classList.remove('bg-green-100', 'bg-red-100', 'border-green-500', 'border-red-500'));
+                if (selected) {
+                    if (selected.value === correct) {
+                        p3Correct++;
+                        selected.parentElement.classList.add('bg-green-100', 'border-green-500');
+                    } else {
+                        selected.parentElement.classList.add('bg-red-100', 'border-red-500');
+                        explanation.style.display = 'block';
+                    }
+                } else explanation.style.display = 'block';
+            });
+
+            // Part 4: Đúng/Sai (Tổng 2đ, 4 câu => 0.5đ/câu)
+            document.querySelectorAll('.tf-item').forEach(row => {
+                const correctVal = row.dataset.correct;
+                const selected = row.querySelector('input:checked');
+                row.classList.remove('bg-green-100', 'bg-red-100');
+                if (selected) {
+                    if (selected.value === correctVal) {
+                        p4Correct++;
+                        row.classList.add('bg-green-100');
+                    } else row.classList.add('bg-red-100');
+                } else row.classList.add('bg-red-100');
+            });
+            document.querySelector('#part4 .explanation').style.display = 'block';
+
+            // Part 5: Tình huống (Tổng 2đ, 2 câu => 1.0đ/câu)
+            document.querySelectorAll('.sit-item').forEach(item => {
+                const select = item.querySelector('select');
+                const explanation = item.querySelector('.explanation');
+                select.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+                if (select.value === item.dataset.correct) {
+                    p5Correct++;
+                    select.classList.add('border-green-500', 'bg-green-50');
+                } else {
+                    select.classList.add('border-red-500', 'bg-red-50');
+                    explanation.style.display = 'block';
+                }
+            });
+
+            // Tính tổng điểm
+            const s1 = (p1Correct / 5) * 2;
+            const s2 = (p2Correct / 4) * 2;
+            const s3 = (p3Correct / 3) * 2;
+            const s4 = (p4Correct / 4) * 2;
+            const s5 = (p5Correct / 2) * 2;
+            
+            const totalScore = s1 + s2 + s3 + s4 + s5;
+            const roundedScore = Math.round(totalScore * 10) / 10;
+
+            document.querySelector('#score-display span').textContent = roundedScore;
+            showResultModal(roundedScore);
+        }
+
+        function showResultModal(score) {
+            const modal = document.getElementById('result-modal');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-msg');
+            const icon = document.getElementById('modal-icon');
+            const scoreTxt = document.getElementById('modal-score');
+
+            scoreTxt.textContent = `${score}/10`;
+            modal.classList.remove('hidden');
+
+            if (score >= 9) {
+                title.textContent = "Xuất sắc!"; msg.textContent = "Em làm bài quá tuyệt vời!"; icon.textContent = "🏆";
+                title.className = "text-2xl font-extrabold text-yellow-600 mb-2";
+            } else if (score >= 7) {
+                title.textContent = "Tốt!"; msg.textContent = "Kết quả khá tốt, cố gắng thêm chút nữa."; icon.textContent = "🌟";
+                title.className = "text-2xl font-extrabold text-blue-600 mb-2";
+            } else if (score >= 5) {
+                title.textContent = "Cần luyện thêm!"; msg.textContent = "Em cần cẩn thận hơn."; icon.textContent = "📚";
+                title.className = "text-2xl font-extrabold text-orange-500 mb-2";
+            } else {
+                title.textContent = "Xem lại bài nhé!"; msg.textContent = "Hãy ôn lại kiến thức nha."; icon.textContent = "💪";
+                title.className = "text-2xl font-extrabold text-gray-600 mb-2";
+            }
+        }
+        function closeModal() { document.getElementById('result-modal').classList.add('hidden'); }
+        function resetAll() {
+             // Reset UI and Inputs... (Simplified for brevity, logic remains same as previous version)
+             // Clear Inputs
+            document.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+            document.querySelectorAll('select').forEach(s => s.value = "");
+            document.getElementById('student-name').value = "";
+            document.getElementById('student-class').value = "";
+            
+            // Clear Styles
+            document.querySelectorAll('.correct-answer, .wrong-answer').forEach(el => el.classList.remove('correct-answer', 'wrong-answer'));
+            document.querySelectorAll('.bg-green-100, .bg-red-100').forEach(el => el.classList.remove('bg-green-100', 'bg-red-100'));
+            
+            // Reset Draggables
+            const container = document.getElementById('draggables-container');
+            document.querySelectorAll('.draggable-item').forEach(item => {
+                container.appendChild(item);
+                item.classList.remove('ring-4', 'ring-pink-400', 'opacity-50');
+            });
+            
+            // Reset Matching
+            document.querySelectorAll('.match-item').forEach(item => {
+                item.classList.remove('matched', 'selected', 'border-current');
+                item.className = item.className.replace(/bg-\w+-100/g, ""); // clear dynamic colors
+                if(item.dataset.side === 'left') item.classList.add('bg-yellow-50');
+                else item.classList.add('bg-blue-50');
+                item.dataset.userChoice = "";
+            });
+            selectedLeft = null;
+
+            // Hide Explanations & Score
+            document.querySelectorAll('.explanation').forEach(el => el.style.display = 'none');
+            document.querySelector('#score-display span').textContent = "0";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
